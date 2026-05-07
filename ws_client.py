@@ -3,6 +3,7 @@ import threading
 from typing import Callable, Optional
 
 from websocket import WebSocketApp
+from commands import Handshake
 
 
 class WebSocketManager:
@@ -11,6 +12,7 @@ class WebSocketManager:
         logger,
         on_message: Optional[Callable[[str], None]] = None,
         on_status_change: Optional[Callable[[bool], None]] = None,
+        handshake_config: Optional[dict] = None,
     ) -> None:
         self.logger = logger
         self.on_message = on_message
@@ -18,6 +20,11 @@ class WebSocketManager:
         self.ws_app = None
         self.ws_thread = None
         self.connected = False
+        self.handshake_config = handshake_config or {
+            "clientId": "default-client",
+            "token": "",
+            "protocolVersion": "1.0",
+        }
 
     def connect(self, ws_url: str) -> None:
         if self.connected:
@@ -77,6 +84,17 @@ class WebSocketManager:
     def _on_open(self, _ws) -> None:
         self._set_connected(True)
         self.logger.log("WebSocket connected.")
+        # Auto-trigger handshake after connection
+        try:
+            handshake = Handshake(
+                logger=self.logger,
+                client_id=self.handshake_config.get("clientId", "default-client"),
+                token=self.handshake_config.get("token", ""),
+                protocol_version=self.handshake_config.get("protocolVersion", "1.0"),
+            )
+            handshake.send(self.send_json)
+        except Exception as exc:
+            self.logger.log(f"Handshake error: {exc}")
 
     def _on_message(self, _ws, message: str) -> None:
         if self.on_message:

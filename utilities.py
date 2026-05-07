@@ -3,6 +3,15 @@ from datetime import datetime
 
 DEFAULT_COMMANDS = [
     {
+        "name": "Handshake",
+        "payload": {
+            "action": "handshake",
+            "clientId": "default-client",
+            "token": "",
+            "protocolVersion": "1.0",
+        },
+    },
+    {
         "name": "Ping",
         "payload": {
             "action": "ping",

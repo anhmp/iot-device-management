@@ -24,10 +24,18 @@ class AppUI:
 
         self.logger = AppLogger(self._append_log)
         self.http_client = HttpClient(self.logger)
+        
+        # Initialize WebSocket manager with handshake configuration
+        handshake_config = {
+            "clientId": "tkinter-client-001",
+            "token": "demo-token",
+            "protocolVersion": "1.0",
+        }
         self.ws_manager = WebSocketManager(
             logger=self.logger,
             on_message=self._handle_ws_message,
             on_status_change=self._handle_ws_status_change,
+            handshake_config=handshake_config,
         )
         self.ws_connected = False
 
